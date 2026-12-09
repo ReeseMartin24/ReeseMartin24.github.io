@@ -14,8 +14,7 @@ website:
     right:
       - about.qmd
       - icon: linkedin
-        href: www.linkedin.com/in/reese-martin24
-      
+        href: https://www.linkedin.com/in/reese-martin24/
 format:
   html:
     theme:

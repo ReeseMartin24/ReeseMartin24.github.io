@@ -9,11 +9,10 @@ about:
       href: https://bsky.app/
     - icon: linkedin
       text: LinkedIn
-      href: https://linkedin.com
+      href: https://www.linkedin.com/in/reese-martin24/
     - icon: github
       text: Github
       href: https://github.com
-
 ---
 
 About this blog
