@@ -1,12 +1,5 @@
 [
   {
-    "objectID": "posts/welcome/index.html",
-    "href": "posts/welcome/index.html",
-    "title": "Welcome To My Blog",
-    "section": "",
-    "text": "This is the first post in a Quarto blog. Welcome!\n\nSince this post doesn’t specify an explicit image, the first image in the post will be used in the listing page of posts."
-  },
-  {
     "objectID": "posts/Data Visualization/index.html",
     "href": "posts/Data Visualization/index.html",
     "title": "Flight Reliability at XNA: Data Visualization Team Project",
@@ -49,13 +42,6 @@
     "text": "Question 4: How is a flight’s distance related to the time it spends in the air?\nWhy it’s interesting: XNA serves both nearby and faraway cities at all times of day. We expected longer flights to spend more time in the air, but we wanted to measure how strong that relationship really is and how much flight times vary among flights covering the same distance.\nHow we used Excel: On the Plots sheet, we paired distance in miles with air time in minutes for the 897 flights that had both values. From those pairs we calculated the Pearson correlation coefficient and got r = 0.94, which indicates a strong positive relationship.\n\n\n\nAssertion-evidence slide for Question 4\n\n\nHow we developed the visual: Comparing two numerical variables calls for a scatter plot, so we put distance on the horizontal axis and air time on the vertical axis, each labeled with its units. Every marker represents one flight, so flights on the same route stack into vertical clusters, which makes it easy to see how much air time varies at a fixed distance. We included the correlation coefficient in the supporting text so the number backs up the claim in our headline."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About this blog"
-  },
-  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Reese Martin",
@@ -63,17 +49,66 @@
     "text": "About Me\nI am a Junior Industrial Engineering and Operations Analylitcs student at the University of Arkansas in Fayettville, AR. Born in Manhattan Kansas and moved to Austin Texas in 2011 all the way until this date. I am currenetly working towards my Green Belt certification and my PMP as well as my PMI certifications. I have recently interned and gained experience this past summer (Summer 2026) at L3Harris Technologies. This was a great summer of me getting more footing into my career.\nEducation\nUniveristy of Arkansas GPA: 3.67\nBachelor of Science: Industrial Engineering and Operations Analylitics"
   },
   {
-    "objectID": "posts/post-with-code/index.html",
-    "href": "posts/post-with-code/index.html",
-    "title": "Post With Code",
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
     "section": "",
-    "text": "This is a post with executable code.\n\n1 + 1\n\n[1] 2"
+    "text": "About this blog"
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html",
+    "href": "posts/airline-flight-finder/index.html",
+    "title": "Airline Reliability Flight Finder",
+    "section": "",
+    "text": "For our Computing II (INEG 22203) final project, my team of three built a website that helps a traveler choose a flight on more than price. The app pulls live flights and prices from the Ignav flight API, estimates each trip’s chance of arriving late from U.S. Bureau of Transportation Statistics (BTS) on-time data, and ranks the options with an OR-Tools integer program based on what the user cares about most.\nTeam: Reese Martin, Hudson Wood, and Ella Grace Horn Tools: Java 21, Vaadin, Google OR-Tools, Tablesaw, SMILE, Gson, Gradle, Git/GitHub Code: GitHub repository\n\n\n\nThe search page: pick a route and date, set preferences, and compare options."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#overview",
+    "href": "posts/airline-flight-finder/index.html#overview",
+    "title": "Airline Reliability Flight Finder",
+    "section": "",
+    "text": "For our Computing II (INEG 22203) final project, my team of three built a website that helps a traveler choose a flight on more than price. The app pulls live flights and prices from the Ignav flight API, estimates each trip’s chance of arriving late from U.S. Bureau of Transportation Statistics (BTS) on-time data, and ranks the options with an OR-Tools integer program based on what the user cares about most.\nTeam: Reese Martin, Hudson Wood, and Ella Grace Horn Tools: Java 21, Vaadin, Google OR-Tools, Tablesaw, SMILE, Gson, Gradle, Git/GitHub Code: GitHub repository\n\n\n\nThe search page: pick a route and date, set preferences, and compare options."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#the-problem",
+    "href": "posts/airline-flight-finder/index.html#the-problem",
+    "title": "Airline Reliability Flight Finder",
+    "section": "The problem",
+    "text": "The problem\nA cheap fare is not a good deal if the flight is late a third of the time or has a tight connection. Flight search sites show price and duration but rarely show how reliable a flight tends to be. We wanted one screen that compares price, total travel time, number of stops and delay risk together, and recommends a balanced choice."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#how-it-works",
+    "href": "posts/airline-flight-finder/index.html#how-it-works",
+    "title": "Airline Reliability Flight Finder",
+    "section": "How it works",
+    "text": "How it works\n\n\n\n\n\nflowchart LR\n  A[BTS flight history&lt;br/&gt;Jan–Mar 2026] --&gt; B[Comparison stats&lt;br/&gt;Tablesaw]\n  A --&gt; C[Delay-risk model&lt;br/&gt;SMILE]\n  D[Ignav live flights] --&gt; E[Itinerary objects]\n  C --&gt; F[OR-Tools recommender]\n  E --&gt; F\n  F --&gt; G[Vaadin website]\n  B --&gt; G\n\n\n\n\n\n\n\nThe user picks airports, a date and their preferences: max price, max stops, and what matters most (lowest price, shortest trip, lowest delay risk, or balanced).\nThe app calls the Ignav API and turns the JSON response into Itinerary and FlightSegment objects.\nA model trained on January BTS flights estimates the chance that each trip arrives 15+ minutes late, based on route, departure hour and day of week.\nFor Balanced, an OR-Tools integer program ranks the trips.\nThe website shows the ranked results with Low / Medium / High risk labels and a note explaining where the numbers come from.\n\n\n\n\nBalanced ranking: the OR-Tools model weighs price, time and delay risk."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#my-contributions",
+    "href": "posts/airline-flight-finder/index.html#my-contributions",
+    "title": "Airline Reliability Flight Finder",
+    "section": "My contributions",
+    "text": "My contributions\n\n1. Mapping the API into the team’s objects\nI wrote IgnavMapper, which converts the Ignav JSON response into our shared Itinerary and FlightSegment classes. It builds time-zone-aware departure and arrival times, skips incomplete itineraries instead of crashing the search, and keeps live flights and manually entered flights in the same format for the rest of the app.\n\n\n2. Historical comparison statistics\nI wrote HistoricalComp in Tablesaw to compare reliability across airline, route, season and scheduled departure time:\n\nOn-time %: arrived less than 15 minutes late (the BTS definition)\nAverage arrival delay in minutes\nSevere delay %: 60+ minutes late\nCancellation %\n\nGroups with fewer than 100 flights are flagged and not ranked, because a route flown a handful of times gives percentages that swing on one or two flights.\nAcross February and March 2026 (about 1.13 million flights), a few findings stood out:\n\n\n\nGroup\nOn-time %\nAvg. delay (min)\nSevere delay %\nCancelled %\n\n\n\n\nAll flights\n77.8\n7.7\n8.1\n2.6\n\n\nMorning departures (6am–noon)\n84.0\n1.6\n5.4\n2.5\n\n\nEvening departures (6pm–midnight)\n70.7\n14.6\n11.2\n3.2\n\n\n\nDelays build up through the day: morning flights were on time about 13 percentage points more often than evening flights. On-time rates also varied by airline, from about 81% for the best carriers to about 61% for the lowest.\n\n\n3. OR-Tools recommender\nI built TripRecommender, an integer program using the SCIP solver, in the same style as the knapsack model from class:\n\nDecision variables: one binary variable per trip (1 = recommended)\nConstraints: pick exactly one trip; price ≤ the user’s max price; stops ≤ the user’s max stops\nObjective: minimize a weighted score of price, travel time and delay risk, each scaled from 0 (best option) to 1 (worst option)\n\nTo rank the trips instead of returning only one, the model is solved repeatedly, blocking each chosen trip so the next solve finds the next-best option that still meets every constraint. I checked the Java model against the same model solved in OR-Tools for Python, and the rankings matched.\n\n\n4. Integration, debugging and documentation\n\nTracked down why the website would not load on Windows: the classpath was too long for the Windows command line when running through Gradle. Running through IntelliJ with a shortened command line fixed it, and I documented the fix for the team.\nAssembled the final integrated project (TFP2) and wrote its README: setup, the data files, the API key, how the recommender works, and limitations."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#what-i-learned",
+    "href": "posts/airline-flight-finder/index.html#what-i-learned",
+    "title": "Airline Reliability Flight Finder",
+    "section": "What I learned",
+    "text": "What I learned\n\nFormulating an optimization model for a real decision. Turning “what’s the best flight?” into variables, constraints and an objective, and handling the case where nothing fits the user’s limits.\nWorking with messy real-world data. Missing delays for cancelled flights, time zones on connecting flights, and small sample sizes all needed deliberate handling.\nTeam software development. Agreeing on shared classes, using Git with three people, resolving merge conflicts, and debugging problems that only appeared on one person’s computer."
+  },
+  {
+    "objectID": "posts/airline-flight-finder/index.html#limitations-and-next-steps",
+    "href": "posts/airline-flight-finder/index.html#limitations-and-next-steps",
+    "title": "Airline Reliability Flight Finder",
+    "section": "Limitations and next steps",
+    "text": "Limitations and next steps\n\nThe historical data covers January–March 2026 only, so seasonal comparisons are limited to winter and early spring.\nThe delay model does not use the airline, and it does not predict cancellations.\nInternational delay risks are simulated, since BTS covers only U.S. domestic flights.\nNext steps: add more months of data, include the airline as a model feature, and add a chart of historical on-time rates for the searched route."
   },
   {
     "objectID": "projects.html",
     "href": "projects.html",
     "title": "projects",
     "section": "",
-    "text": "Welcome To My Blog\n\n\n\n\n\n\nTristan O’Malley\n\n\nSep 27, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nPost With Code\n\n\n\n\n\n\nHarlow Malloc\n\n\nSep 30, 2026\n\n\n\n\n\n\n\n\n\n\n\nFlight Reliability at XNA: Data Visualization Team Project\n\n\n\n\n\n\nDerek Camacho, Easton Contorno, Josiah Cox, Reese Martin, Isaac Shilling\n\n\nNov 13, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "Flight Reliability at XNA: Data Visualization Team Project\n\n\n\n\n\n\nDerek Camacho, Easton Contorno, Josiah Cox, Reese Martin, Isaac Shilling\n\n\nNov 13, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nAirline Reliability Flight Finder\n\n\nComputing II final project: live flight search with an OR-Tools recommender and delay risk from U.S. on-time flight data.\n\n\n\nReese Martin\n\n\nDec 7, 2026\n\n\n\n\n\n\nNo matching items"
   }
 ]

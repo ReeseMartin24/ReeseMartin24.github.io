@@ -1,0 +1,97 @@
+---
+title: "Airline Reliability Flight Finder"
+subtitle: "A Java web app that ranks live flights by price, travel time and delay risk"
+author: "Reese Martin"
+date: "2026-12-07"
+categories: [Java, Optimization, Data Analytics, Team Project]
+image: "thumbnail.png"
+description: "Computing II final project: live flight search with an OR-Tools recommender and delay risk from U.S. on-time flight data."
+---
+
+## Overview
+
+For our Computing II (INEG 22203) final project, my team of three built a website that helps a traveler choose a flight on more than price. The app pulls **live flights and prices** from the Ignav flight API, estimates each trip's **chance of arriving late** from U.S. Bureau of Transportation Statistics (BTS) on-time data, and ranks the options with an **OR-Tools integer program** based on what the user cares about most.
+
+**Team:** Reese Martin, Hudson Wood, and Ella Grace Horn **Tools:** Java 21, Vaadin, Google OR-Tools, Tablesaw, SMILE, Gson, Gradle, Git/GitHub **Code:** [GitHub repository](https://github.com/1269INEG22203/1269_22203_FinalProject_Team-09)
+
+![The search page: pick a route and date, set preferences, and compare options.](search-page.png){fig-alt="Compare Flights search page showing Dallas to Colorado Springs, preferences, and a result with a 14% low delay risk."}
+
+## The problem
+
+A cheap fare is not a good deal if the flight is late a third of the time or has a tight connection. Flight search sites show price and duration but rarely show how reliable a flight tends to be. We wanted one screen that compares **price, total travel time, number of stops and delay risk** together, and recommends a balanced choice.
+
+## How it works
+
+```{mermaid}
+flowchart LR
+  A[BTS flight history<br/>Jan–Mar 2026] --> B[Comparison stats<br/>Tablesaw]
+  A --> C[Delay-risk model<br/>SMILE]
+  D[Ignav live flights] --> E[Itinerary objects]
+  C --> F[OR-Tools recommender]
+  E --> F
+  F --> G[Vaadin website]
+  B --> G
+```
+
+1.  The user picks airports, a date and their preferences: max price, max stops, and what matters most (lowest price, shortest trip, lowest delay risk, or balanced).
+2.  The app calls the Ignav API and turns the JSON response into `Itinerary` and `FlightSegment` objects.
+3.  A model trained on January BTS flights estimates the chance that each trip arrives 15+ minutes late, based on route, departure hour and day of week.
+4.  For **Balanced**, an OR-Tools integer program ranks the trips.
+5.  The website shows the ranked results with Low / Medium / High risk labels and a note explaining where the numbers come from.
+
+![Balanced ranking: the OR-Tools model weighs price, time and delay risk.](balanced-results.png){fig-alt="Results table of 24 Dallas to Colorado Springs options ranked by the Balanced setting, with delay risks from 14% to 26%."}
+
+## My contributions
+
+### 1. Mapping the API into the team's objects
+
+I wrote `IgnavMapper`, which converts the Ignav JSON response into our shared `Itinerary` and `FlightSegment` classes. It builds time-zone-aware departure and arrival times, skips incomplete itineraries instead of crashing the search, and keeps live flights and manually entered flights in the same format for the rest of the app.
+
+### 2. Historical comparison statistics
+
+I wrote `HistoricalComp` in Tablesaw to compare reliability across **airline, route, season and scheduled departure time**:
+
+- **On-time %**: arrived less than 15 minutes late (the BTS definition)
+- **Average arrival delay** in minutes
+- **Severe delay %**: 60+ minutes late
+- **Cancellation %**
+
+Groups with fewer than 100 flights are flagged and not ranked, because a route flown a handful of times gives percentages that swing on one or two flights.
+
+Across February and March 2026 (about **1.13 million flights**), a few findings stood out:
+
+| Group | On-time % | Avg. delay (min) | Severe delay % | Cancelled % |
+|----|----|----|----|----|
+| All flights | 77.8 | 7.7 | 8.1 | 2.6 |
+| Morning departures (6am–noon) | 84.0 | 1.6 | 5.4 | 2.5 |
+| Evening departures (6pm–midnight) | 70.7 | 14.6 | 11.2 | 3.2 |
+
+Delays build up through the day: morning flights were on time about 13 percentage points more often than evening flights. On-time rates also varied by airline, from about 81% for the best carriers to about 61% for the lowest.
+
+### 3. OR-Tools recommender
+
+I built `TripRecommender`, an integer program using the SCIP solver, in the same style as the knapsack model from class:
+
+- **Decision variables:** one binary variable per trip (1 = recommended)
+- **Constraints:** pick exactly one trip; price ≤ the user's max price; stops ≤ the user's max stops
+- **Objective:** minimize a weighted score of price, travel time and delay risk, each scaled from 0 (best option) to 1 (worst option)
+
+To rank the trips instead of returning only one, the model is solved repeatedly, blocking each chosen trip so the next solve finds the next-best option that still meets every constraint. I checked the Java model against the same model solved in OR-Tools for Python, and the rankings matched.
+
+### 4. Integration, debugging and documentation
+
+- Tracked down why the website would not load on Windows: the classpath was too long for the Windows command line when running through Gradle. Running through IntelliJ with a shortened command line fixed it, and I documented the fix for the team.
+- Assembled the final integrated project (TFP2) and wrote its README: setup, the data files, the API key, how the recommender works, and limitations.
+
+## What I learned
+
+- **Formulating an optimization model for a real decision.** Turning "what's the best flight?" into variables, constraints and an objective, and handling the case where nothing fits the user's limits.
+- **Working with messy real-world data.** Missing delays for cancelled flights, time zones on connecting flights, and small sample sizes all needed deliberate handling.
+- **Team software development.** Agreeing on shared classes, using Git with three people, resolving merge conflicts, and debugging problems that only appeared on one person's computer.
+
+## Limitations and next steps
+
+- The historical data covers January–March 2026 only, so seasonal comparisons are limited to winter and early spring.
+- The delay model does not use the airline, and it does not predict cancellations.
+- International delay risks are simulated, since BTS covers only U.S. domestic flights.
+- Next steps: add more months of data, include the airline as a model feature, and add a chart of historical on-time rates for the searched route.

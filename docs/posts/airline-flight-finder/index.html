@@ -6,10 +6,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Tristan O’Malley">
-<meta name="dcterms.date" content="2026-09-27">
+<meta name="author" content="Reese Martin">
+<meta name="dcterms.date" content="2026-12-07">
+<meta name="description" content="Computing II final project: live flight search with an OR-Tools recommender and delay risk from U.S. on-time flight data.">
 
-<title>Welcome To My Blog – Reese Martin</title>
+<title>Airline Reliability Flight Finder – Reese Martin</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -75,6 +76,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../styles.css">
@@ -131,9 +135,18 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Welcome To My Blog</h1>
-                                <div class="quarto-categories">
-                <div class="quarto-category">news</div>
+      <h1 class="title">Airline Reliability Flight Finder</h1>
+            <p class="subtitle lead">A Java web app that ranks live flights by price, travel time and delay risk</p>
+                  <div>
+        <div class="description">
+          Computing II final project: live flight search with an OR-Tools recommender and delay risk from U.S. on-time flight data.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Java</div>
+                <div class="quarto-category">Optimization</div>
+                <div class="quarto-category">Data Analytics</div>
+                <div class="quarto-category">Team Project</div>
               </div>
                   </div>
   </div>
@@ -144,14 +157,14 @@ ul.task-list li input[type="checkbox"] {
       <div>
       <div class="quarto-title-meta-heading">Author</div>
       <div class="quarto-title-meta-contents">
-               <p>Tristan O’Malley </p>
+               <p>Reese Martin </p>
             </div>
     </div>
       
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">September 27, 2026</p>
+        <p class="date">December 7, 2026</p>
       </div>
     </div>
     
@@ -170,11 +183,146 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>This is the first post in a Quarto blog. Welcome!</p>
-<p><img src="thumbnail.jpg" class="img-fluid"></p>
-<p>Since this post doesn’t specify an explicit <code>image</code>, the first image in the post will be used in the listing page of posts.</p>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>For our Computing II (INEG 22203) final project, my team of three built a website that helps a traveler choose a flight on more than price. The app pulls <strong>live flights and prices</strong> from the Ignav flight API, estimates each trip’s <strong>chance of arriving late</strong> from U.S. Bureau of Transportation Statistics (BTS) on-time data, and ranks the options with an <strong>OR-Tools integer program</strong> based on what the user cares about most.</p>
+<p><strong>Team:</strong> Reese Martin, Hudson Wood, and Ella Grace Horn <strong>Tools:</strong> Java 21, Vaadin, Google OR-Tools, Tablesaw, SMILE, Gson, Gradle, Git/GitHub <strong>Code:</strong> <a href="https://github.com/1269INEG22203/1269_22203_FinalProject_Team-09">GitHub repository</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="search-page.png" class="img-fluid figure-img" alt="Compare Flights search page showing Dallas to Colorado Springs, preferences, and a result with a 14% low delay risk."></p>
+<figcaption>The search page: pick a route and date, set preferences, and compare options.</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<p>A cheap fare is not a good deal if the flight is late a third of the time or has a tight connection. Flight search sites show price and duration but rarely show how reliable a flight tends to be. We wanted one screen that compares <strong>price, total travel time, number of stops and delay risk</strong> together, and recommends a balanced choice.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  A[BTS flight history&lt;br/&gt;Jan–Mar 2026] --&gt; B[Comparison stats&lt;br/&gt;Tablesaw]
+  A --&gt; C[Delay-risk model&lt;br/&gt;SMILE]
+  D[Ignav live flights] --&gt; E[Itinerary objects]
+  C --&gt; F[OR-Tools recommender]
+  E --&gt; F
+  F --&gt; G[Vaadin website]
+  B --&gt; G
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ol type="1">
+<li>The user picks airports, a date and their preferences: max price, max stops, and what matters most (lowest price, shortest trip, lowest delay risk, or balanced).</li>
+<li>The app calls the Ignav API and turns the JSON response into <code>Itinerary</code> and <code>FlightSegment</code> objects.</li>
+<li>A model trained on January BTS flights estimates the chance that each trip arrives 15+ minutes late, based on route, departure hour and day of week.</li>
+<li>For <strong>Balanced</strong>, an OR-Tools integer program ranks the trips.</li>
+<li>The website shows the ranked results with Low / Medium / High risk labels and a note explaining where the numbers come from.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="balanced-results.png" class="img-fluid figure-img" alt="Results table of 24 Dallas to Colorado Springs options ranked by the Balanced setting, with delay risks from 14% to 26%."></p>
+<figcaption>Balanced ranking: the OR-Tools model weighs price, time and delay risk.</figcaption>
+</figure>
+</div>
+</section>
+<section id="my-contributions" class="level2">
+<h2 class="anchored" data-anchor-id="my-contributions">My contributions</h2>
+<section id="mapping-the-api-into-the-teams-objects" class="level3">
+<h3 class="anchored" data-anchor-id="mapping-the-api-into-the-teams-objects">1. Mapping the API into the team’s objects</h3>
+<p>I wrote <code>IgnavMapper</code>, which converts the Ignav JSON response into our shared <code>Itinerary</code> and <code>FlightSegment</code> classes. It builds time-zone-aware departure and arrival times, skips incomplete itineraries instead of crashing the search, and keeps live flights and manually entered flights in the same format for the rest of the app.</p>
+</section>
+<section id="historical-comparison-statistics" class="level3">
+<h3 class="anchored" data-anchor-id="historical-comparison-statistics">2. Historical comparison statistics</h3>
+<p>I wrote <code>HistoricalComp</code> in Tablesaw to compare reliability across <strong>airline, route, season and scheduled departure time</strong>:</p>
+<ul>
+<li><strong>On-time %</strong>: arrived less than 15 minutes late (the BTS definition)</li>
+<li><strong>Average arrival delay</strong> in minutes</li>
+<li><strong>Severe delay %</strong>: 60+ minutes late</li>
+<li><strong>Cancellation %</strong></li>
+</ul>
+<p>Groups with fewer than 100 flights are flagged and not ranked, because a route flown a handful of times gives percentages that swing on one or two flights.</p>
+<p>Across February and March 2026 (about <strong>1.13 million flights</strong>), a few findings stood out:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>On-time %</th>
+<th>Avg. delay (min)</th>
+<th>Severe delay %</th>
+<th>Cancelled %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>All flights</td>
+<td>77.8</td>
+<td>7.7</td>
+<td>8.1</td>
+<td>2.6</td>
+</tr>
+<tr class="even">
+<td>Morning departures (6am–noon)</td>
+<td>84.0</td>
+<td>1.6</td>
+<td>5.4</td>
+<td>2.5</td>
+</tr>
+<tr class="odd">
+<td>Evening departures (6pm–midnight)</td>
+<td>70.7</td>
+<td>14.6</td>
+<td>11.2</td>
+<td>3.2</td>
+</tr>
+</tbody>
+</table>
+<p>Delays build up through the day: morning flights were on time about 13 percentage points more often than evening flights. On-time rates also varied by airline, from about 81% for the best carriers to about 61% for the lowest.</p>
+</section>
+<section id="or-tools-recommender" class="level3">
+<h3 class="anchored" data-anchor-id="or-tools-recommender">3. OR-Tools recommender</h3>
+<p>I built <code>TripRecommender</code>, an integer program using the SCIP solver, in the same style as the knapsack model from class:</p>
+<ul>
+<li><strong>Decision variables:</strong> one binary variable per trip (1 = recommended)</li>
+<li><strong>Constraints:</strong> pick exactly one trip; price ≤ the user’s max price; stops ≤ the user’s max stops</li>
+<li><strong>Objective:</strong> minimize a weighted score of price, travel time and delay risk, each scaled from 0 (best option) to 1 (worst option)</li>
+</ul>
+<p>To rank the trips instead of returning only one, the model is solved repeatedly, blocking each chosen trip so the next solve finds the next-best option that still meets every constraint. I checked the Java model against the same model solved in OR-Tools for Python, and the rankings matched.</p>
+</section>
+<section id="integration-debugging-and-documentation" class="level3">
+<h3 class="anchored" data-anchor-id="integration-debugging-and-documentation">4. Integration, debugging and documentation</h3>
+<ul>
+<li>Tracked down why the website would not load on Windows: the classpath was too long for the Windows command line when running through Gradle. Running through IntelliJ with a shortened command line fixed it, and I documented the fix for the team.</li>
+<li>Assembled the final integrated project (TFP2) and wrote its README: setup, the data files, the API key, how the recommender works, and limitations.</li>
+</ul>
+</section>
+</section>
+<section id="what-i-learned" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-learned">What I learned</h2>
+<ul>
+<li><strong>Formulating an optimization model for a real decision.</strong> Turning “what’s the best flight?” into variables, constraints and an objective, and handling the case where nothing fits the user’s limits.</li>
+<li><strong>Working with messy real-world data.</strong> Missing delays for cancelled flights, time zones on connecting flights, and small sample sizes all needed deliberate handling.</li>
+<li><strong>Team software development.</strong> Agreeing on shared classes, using Git with three people, resolving merge conflicts, and debugging problems that only appeared on one person’s computer.</li>
+</ul>
+</section>
+<section id="limitations-and-next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-and-next-steps">Limitations and next steps</h2>
+<ul>
+<li>The historical data covers January–March 2026 only, so seasonal comparisons are limited to winter and early spring.</li>
+<li>The delay model does not use the airline, and it does not predict cancellations.</li>
+<li>International delay risks are simulated, since BTS covers only U.S. domestic flights.</li>
+<li>Next steps: add more months of data, include the airline as a model feature, and add a chart of historical on-time rates for the searched route.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
